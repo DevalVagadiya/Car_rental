@@ -132,7 +132,7 @@
                 {% if forloop.counter < 7 %}
                 <div class="col-lg-4 col-md-6 mb-2">
                     <div class="rent-item mb-4">
-                        <img class="mb-4 p-4" src="/media/{{cd.model_photo}}" height="200px" alt="">
+                        <img class="mb-4 p-4" src="{{cd.model_photo.url}}" height="200px" alt="{{cd.model_name}}" style="object-fit: cover;">
                         <h4 class="text-uppercase mb-4">{{cd.company}} {{cd.model_name}}</h4>
                         <div class="d-flex justify-content-center mb-4">
                             <div class="px-2">
