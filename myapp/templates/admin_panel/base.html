@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel - Royal Cars{% endblock %}</title>
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <style>
+        :root {
+            --primary-color: #19323c;
+            --accent-color: #e63946;
+            --secondary-dark: #102129;
+            --sidebar-width: 260px;
+            --light-bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Rubik', sans-serif;
+            background-color: var(--light-bg);
+            color: #334155;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: var(--sidebar-width);
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, var(--secondary-dark) 0%, var(--primary-color) 100%);
+            color: #e2e8f0;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.15);
+            transition: all 0.3s;
+        }
+
+        .sidebar-brand {
+            padding: 22px 20px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #ffffff;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sidebar-brand span {
+            color: #f77f00;
+        }
+
+        .sidebar-section-title {
+            padding: 18px 20px 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #94a3b8;
+        }
+
+        .nav-sidebar {
+            padding: 0;
+            list-style: none;
+            margin-bottom: 30px;
+        }
+
+        .nav-sidebar .nav-item {
+            margin: 2px 10px;
+        }
+
+        .nav-sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            font-size: 14px;
+            color: #cbd5e1;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-sidebar .nav-link i {
+            width: 24px;
+            font-size: 15px;
+            margin-right: 10px;
+            color: #94a3b8;
+            transition: all 0.2s;
+        }
+
+        .nav-sidebar .nav-link:hover {
+            color: #ffffff;
+            background-color: rgba(255,255,255,0.08);
+        }
+
+        .nav-sidebar .nav-link:hover i {
+            color: #f77f00;
+        }
+
+        .nav-sidebar .nav-link.active {
+            color: #ffffff;
+            background: linear-gradient(90deg, #f77f00 0%, #d62828 100%);
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(247, 127, 0, 0.35);
+        }
+
+        .nav-sidebar .nav-link.active i {
+            color: #ffffff;
+        }
+
+        .badge-count {
+            margin-left: auto;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            color: #ffffff;
+        }
+
+        /* Main Content Wrapper */
+        #content-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+        }
+
+        /* Top Navbar */
+        .admin-topbar {
+            height: 70px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .admin-main {
+            padding: 30px;
+            flex: 1;
+        }
+
+        /* Cards & Components */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .table-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.04);
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+        .table-card .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #edf2f7;
+            padding: 18px 24px;
+        }
+
+        .table-admin thead th {
+            background-color: #f8fafc;
+            border-top: none;
+            border-bottom: 2px solid #e2e8f0;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            font-weight: 600;
+            padding: 14px 18px;
+        }
+
+        .table-admin tbody td {
+            vertical-align: middle;
+            padding: 14px 18px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table-admin tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .img-thumb {
+            width: 50px;
+            height: 38px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 13px;
+            margin: 0 2px;
+        }
+
+        .django-admin-btn {
+            background: #417690;
+            color: #ffffff !important;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .django-admin-btn:hover {
+            background: #2b556b;
+            text-decoration: none;
+        }
+
+        @media (max-width: 991.98px) {
+            #sidebar {
+                margin-left: calc(-1 * var(--sidebar-width));
+            }
+            #sidebar.active {
+                margin-left: 0;
+            }
+            #content-wrapper {
+                margin-left: 0;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-brand">
+            <div><i class="fa fa-car-side text-warning mr-2"></i>ROYAL <span>CARS</span></div>
+            <span class="badge badge-warning text-dark font-weight-bold" style="font-size: 10px;">ADMIN</span>
+        </div>
+
+        <div class="sidebar-section-title">Main</div>
+        <ul class="nav-sidebar">
+            <li class="nav-item">
+                <a href="/admin-panel/" class="nav-link {% if active_tab == 'dashboard' %}active{% endif %}">
+                    <i class="fa fa-tachometer-alt"></i> Dashboard
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-title">MyApp Models Management</div>
+        <ul class="nav-sidebar">
+            <li class="nav-item">
+                <a href="/admin-panel/users/" class="nav-link {% if active_tab == 'users' %}active{% endif %}">
+                    <i class="fa fa-users"></i> Users (Login Table)
+                    <span class="badge badge-count">{{ counts.users }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/vehicles/" class="nav-link {% if active_tab == 'vehicles' %}active{% endif %}">
+                    <i class="fa fa-car"></i> Vehicles
+                    <span class="badge badge-count">{{ counts.vehicles }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/bookings/" class="nav-link {% if active_tab == 'bookings' %}active{% endif %}">
+                    <i class="fa fa-calendar-check"></i> Bookings
+                    <span class="badge badge-count">{{ counts.bookings }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/states/" class="nav-link {% if active_tab == 'states' %}active{% endif %}">
+                    <i class="fa fa-map-marked-alt"></i> States
+                    <span class="badge badge-count">{{ counts.states }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/cities/" class="nav-link {% if active_tab == 'cities' %}active{% endif %}">
+                    <i class="fa fa-city"></i> Cities
+                    <span class="badge badge-count">{{ counts.cities }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/areas/" class="nav-link {% if active_tab == 'areas' %}active{% endif %}">
+                    <i class="fa fa-map-pin"></i> Areas
+                    <span class="badge badge-count">{{ counts.areas }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/complaints/" class="nav-link {% if active_tab == 'complaints' %}active{% endif %}">
+                    <i class="fa fa-exclamation-triangle"></i> Complaints
+                    <span class="badge badge-count">{{ counts.complaints }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/feedbacks/" class="nav-link {% if active_tab == 'feedbacks' %}active{% endif %}">
+                    <i class="fa fa-star"></i> Feedbacks
+                    <span class="badge badge-count">{{ counts.feedbacks }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/contacts/" class="nav-link {% if active_tab == 'contacts' %}active{% endif %}">
+                    <i class="fa fa-envelope"></i> Contact Messages
+                    <span class="badge badge-count">{{ counts.contacts }}</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/admin-panel/chatmessages/" class="nav-link {% if active_tab == 'chatmessages' %}active{% endif %}">
+                    <i class="fa fa-comments"></i> Chat Messages
+                    <span class="badge badge-count">{{ counts.chatmessages }}</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-title">Django System</div>
+        <ul class="nav-sidebar">
+            <li class="nav-item">
+                <a href="/admin/" target="_blank" class="nav-link">
+                    <i class="fa fa-database text-info"></i> Default Django Admin
+                    <i class="fa fa-external-link-alt ml-auto" style="font-size: 11px;"></i>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/" target="_blank" class="nav-link">
+                    <i class="fa fa-globe text-success"></i> View Main Site
+                    <i class="fa fa-external-link-alt ml-auto" style="font-size: 11px;"></i>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="/logout" class="nav-link text-danger">
+                    <i class="fa fa-sign-out-alt"></i> Sign Out
+                </a>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <div id="content-wrapper">
+        <!-- Top Navbar -->
+        <header class="admin-topbar">
+            <div class="d-flex align-items-center">
+                <button class="btn btn-sm btn-light d-lg-none mr-3" id="sidebarToggle">
+                    <i class="fa fa-bars"></i>
+                </button>
+                <h5 class="mb-0 font-weight-bold text-dark">
+                    {% block page_heading %}Admin Dashboard{% endblock %}
+                </h5>
+            </div>
+
+            <div class="d-flex align-items-center">
+                <!-- Direct Link to Django Built-in Admin -->
+                <a href="/admin/" target="_blank" class="django-admin-btn mr-3 shadow-sm" title="Open built-in Django Administration">
+                    <i class="fa fa-shield-alt mr-2"></i> Django Default Admin
+                </a>
+
+                <a href="/" class="btn btn-outline-secondary btn-sm mr-3 font-weight-medium" title="Go to Home Page">
+                    <i class="fa fa-home mr-1"></i> Public Site
+                </a>
+
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle d-flex align-items-center font-weight-bold" type="button" id="userMenu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="fa fa-user-circle text-primary mr-2" style="font-size: 18px;"></i>
+                        <span>{{ request.session.log_user|default:"Admin" }}</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right shadow-sm border-0" aria-labelledby="userMenu">
+                        <div class="dropdown-header">Logged in as Administrator</div>
+                        <a class="dropdown-item" href="/profile"><i class="fa fa-id-card mr-2 text-muted"></i>Profile</a>
+                        <a class="dropdown-item" href="/admin/" target="_blank"><i class="fa fa-cog mr-2 text-muted"></i>Django Admin</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-danger" href="/logout"><i class="fa fa-sign-out-alt mr-2"></i>Sign Out</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Flash messages -->
+        <div class="px-4 pt-3">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Main Content Area -->
+        <main class="admin-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#sidebarToggle').on('click', function() {
+                $('#sidebar').toggleClass('active');
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

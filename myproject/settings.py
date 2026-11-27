@@ -66,6 +66,11 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'myproject.urls'
 
+AUTHENTICATION_BACKENDS = [
+    'myapp.backends.EmailOrUsernameModelBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -88,7 +93,7 @@ WSGI_APPLICATION = 'myproject.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
 
-if os.environ.get("DATABASE_URL"):
+if os.environ.get("DATABASE_URL") and not os.environ.get("USE_SQLITE"):
     DATABASES = {
         "default": dj_database_url.parse(os.environ.get("DATABASE_URL"), conn_max_age=600)
     }

@@ -143,33 +143,67 @@ def viewdata(request):
 
 def checklogin(request):
     if request.method == 'POST':
-        username = request.POST['email']
-        password = request.POST['password']
-        try:
-            user = login_table.objects.get(email_id=username, password=password)
-            request.session['log_user'] = user.email_id
-            request.session['log_id'] = user.id
-            request.session.save()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '').strip()
 
-        except login_table.DoesNotExist:
+        # 1. First, check Django auth User by email and password for superuser / staff credentials
+        from django.contrib.auth.models import User
+        from django.contrib.auth import authenticate, login as auth_login
+        import datetime
+
+        auth_user = authenticate(request, username=email, password=password)
+        if auth_user is None:
+            user_match = User.objects.filter(email__iexact=email).first()
+            if user_match and user_match.check_password(password):
+                auth_user = user_match
+
+        if auth_user is not None and (auth_user.is_superuser or auth_user.is_staff):
+            auth_login(request, auth_user)
+            request.session['is_superuser'] = True
+            request.session['log_user'] = auth_user.email or auth_user.username
+            request.session.save()
+            messages.success(request, f"Welcome to the Admin Panel, {auth_user.email or auth_user.username}!")
+            return redirect('admin_dashboard')
+
+        # 2. Check login_table (normal users, lessors, lessees, or custom admin)
+        try:
+            user = login_table.objects.filter(email_id__iexact=email, password=password).first()
+        except Exception:
             user = None
 
         if user is not None:
+            request.session['log_user'] = user.email_id
+            request.session['log_id'] = user.id
+
+            if user.usertype == "Admin" or "admin" in user.comments.lower():
+                request.session['is_superuser'] = True
+                request.session.save()
+                messages.success(request, f"Welcome to the Admin Panel, {user.name}!")
+                return redirect('admin_dashboard')
+
+            request.session['is_superuser'] = False
+            request.session.save()
             print("successfully logged in")
             messages.success(request, 'Successfully Logged In')
             return redirect(index)
 
         else:
             print("not logged in")
-            messages.error(request, 'Invalid USER ID')
-            return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+            messages.error(request, 'Invalid Email or Password')
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/login')
 
 def logout(request):
     try:
-        del request.session['log_user']
-        del request.session['log_id']
+        if 'log_user' in request.session:
+            del request.session['log_user']
+        if 'log_id' in request.session:
+            del request.session['log_id']
+        if 'is_superuser' in request.session:
+            del request.session['is_superuser']
+        from django.contrib.auth import logout as auth_logout
+        auth_logout(request)
         messages.success(request, 'Logged Out')
-    except:
+    except Exception:
         pass
 
     return redirect(index)

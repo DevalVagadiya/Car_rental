@@ -1,0 +1,389 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Manage {{ config.verbose_name_plural }} - Admin Panel{% endblock %}
+{% block page_heading %}{{ config.verbose_name_plural }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- Top Action Card -->
+    <div class="card table-card mb-4">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <!-- Title & Count -->
+                <div class="col-md-4 mb-2 mb-md-0">
+                    <h5 class="font-weight-bold text-dark mb-0 d-flex align-items-center">
+                        <i class="fa {{ config.icon }} text-warning mr-2"></i>
+                        {{ config.verbose_name_plural }}
+                        <span class="badge badge-primary ml-2 font-weight-normal" style="font-size: 13px;">{{ total_count }} total</span>
+                    </h5>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="col-md-5 mb-2 mb-md-0">
+                    <form method="get" class="d-flex">
+                        <div class="input-group">
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search {{ config.name|lower }}s...">
+                            <div class="input-group-append">
+                                <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+                                {% if search_query %}
+                                <a href="/admin-panel/{{ config.slug }}/" class="btn btn-outline-secondary" title="Clear search"><i class="fa fa-times"></i></a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Add Button -->
+                <div class="col-md-3 text-md-right">
+                    <a href="/admin-panel/{{ config.slug }}/add/" class="btn btn-warning text-dark font-weight-bold shadow-sm">
+                        <i class="fa fa-plus-circle mr-1"></i> Add {{ config.name }}
+                    </a>
+                </div>
+            </div>
+
+            <!-- Optional Filter Row for Users or Bookings -->
+            {% if config.slug == 'users' %}
+            <div class="border-top mt-3 pt-3 d-flex flex-wrap align-items-center">
+                <span class="text-muted mr-3 small font-weight-bold">Quick Filters:</span>
+                <a href="/admin-panel/users/" class="btn btn-sm {% if not usertype_filter and not is_verified_filter %}btn-primary{% else %}btn-outline-secondary{% endif %} mr-2 mb-1">All</a>
+                <a href="/admin-panel/users/?usertype=Lessor" class="btn btn-sm {% if usertype_filter == 'Lessor' %}btn-primary{% else %}btn-outline-secondary{% endif %} mr-2 mb-1">Lessors</a>
+                <a href="/admin-panel/users/?usertype=Lessee" class="btn btn-sm {% if usertype_filter == 'Lessee' %}btn-primary{% else %}btn-outline-secondary{% endif %} mr-2 mb-1">Lessees</a>
+                <a href="/admin-panel/users/?is_verified=1" class="btn btn-sm {% if is_verified_filter == '1' %}btn-success{% else %}btn-outline-success{% endif %} mr-2 mb-1">Verified Only</a>
+                <a href="/admin-panel/users/?is_verified=0" class="btn btn-sm {% if is_verified_filter == '0' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %} mr-2 mb-1">Unverified Only</a>
+            </div>
+            {% elif config.slug == 'bookings' %}
+            <div class="border-top mt-3 pt-3 d-flex flex-wrap align-items-center">
+                <span class="text-muted mr-3 small font-weight-bold">Payment Filters:</span>
+                <a href="/admin-panel/bookings/" class="btn btn-sm {% if not payment_status_filter and not is_confirmed_filter %}btn-primary{% else %}btn-outline-secondary{% endif %} mr-2 mb-1">All</a>
+                <a href="/admin-panel/bookings/?is_confirmed=1" class="btn btn-sm {% if is_confirmed_filter == '1' %}btn-success{% else %}btn-outline-success{% endif %} mr-2 mb-1">Confirmed</a>
+                <a href="/admin-panel/bookings/?is_confirmed=0" class="btn btn-sm {% if is_confirmed_filter == '0' %}btn-warning text-dark{% else %}btn-outline-warning text-dark{% endif %} mr-2 mb-1">Pending</a>
+                <a href="/admin-panel/bookings/?payment_status=Done" class="btn btn-sm {% if payment_status_filter == 'Done' %}btn-info{% else %}btn-outline-info{% endif %} mr-2 mb-1">Paid (Done)</a>
+                <a href="/admin-panel/bookings/?payment_status=Pending" class="btn btn-sm {% if payment_status_filter == 'Pending' %}btn-secondary{% else %}btn-outline-secondary{% endif %} mr-2 mb-1">Unpaid (Pending)</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table table-admin table-hover mb-0">
+                <thead>
+                    <tr>
+                        {% if config.slug == 'users' %}
+                            <th>Photo</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'vehicles' %}
+                            <th>Photo</th>
+                            <th>Vehicle</th>
+                            <th>Company</th>
+                            <th>Year</th>
+                            <th>Rent / Day</th>
+                            <th>Location</th>
+                            <th>Vendor</th>
+                            <th>RC Book</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'bookings' %}
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Dates</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'states' %}
+                            <th>ID</th>
+                            <th>State Name</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'cities' %}
+                            <th>ID</th>
+                            <th>City Name</th>
+                            <th>State</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'areas' %}
+                            <th>ID</th>
+                            <th>Area Name</th>
+                            <th>City</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'complaints' %}
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Vehicle</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'feedbacks' %}
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Vehicle</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'contacts' %}
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Subject</th>
+                            <th>Message</th>
+                            <th>Actions</th>
+                        {% elif config.slug == 'chatmessages' %}
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>User Message</th>
+                            <th>Bot Response</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in page_obj %}
+                    <tr>
+                        {% if config.slug == 'users' %}
+                            <td>
+                                {% if item.photo %}
+                                <img src="{{ item.photo.url }}" class="img-thumb" alt="{{ item.name }}">
+                                {% else %}
+                                <div class="img-thumb bg-light d-flex align-items-center justify-content-center text-muted"><i class="fa fa-user"></i></div>
+                                {% endif %}
+                            </td>
+                            <td class="font-weight-bold">{{ item.name }}</td>
+                            <td>{{ item.email_id }}</td>
+                            <td>{{ item.phone_no }}</td>
+                            <td>
+                                {% if item.usertype == 'Lessor' %}
+                                <span class="badge badge-info px-2 py-1">Lessor (Owner)</span>
+                                {% else %}
+                                <span class="badge badge-secondary px-2 py-1">Lessee (Customer)</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/admin-panel/user/{{ item.id }}/toggle-verify/" class="btn btn-sm {% if item.is_verified %}btn-success{% else %}btn-outline-warning text-dark{% endif %}" title="Click to toggle verification status">
+                                    {% if item.is_verified %}
+                                        <i class="fa fa-check-circle mr-1"></i> Verified
+                                    {% else %}
+                                        <i class="fa fa-clock mr-1"></i> Unverified
+                                    {% endif %}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="/admin-panel/users/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit User"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/users/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete User"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'vehicles' %}
+                            <td>
+                                {% if item.model_photo %}
+                                <img src="{{ item.model_photo.url }}" class="img-thumb" alt="{{ item.model_name }}">
+                                {% else %}
+                                <div class="img-thumb bg-light d-flex align-items-center justify-content-center text-muted"><i class="fa fa-car"></i></div>
+                                {% endif %}
+                            </td>
+                            <td class="font-weight-bold">{{ item.model_name }}</td>
+                            <td>{{ item.company }}</td>
+                            <td>{{ item.model_year }}</td>
+                            <td class="text-success font-weight-bold">₹{{ item.rent_perday }}</td>
+                            <td>{{ item.city.name }}, {{ item.area.name }}</td>
+                            <td>{{ item.vendor.name }}</td>
+                            <td>
+                                {% if item.rc_book %}
+                                <a href="{{ item.rc_book.url }}" target="_blank" class="btn btn-sm btn-outline-info" title="View RC Book Document"><i class="fa fa-file-pdf mr-1"></i> View</a>
+                                {% else %}
+                                <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/admin-panel/vehicles/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Vehicle"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/vehicles/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Vehicle"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'bookings' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td>
+                                <div class="font-weight-bold">{{ item.user.name }}</div>
+                                <small class="text-muted">{{ item.user.phone_no }}</small>
+                            </td>
+                            <td>
+                                <div class="font-weight-bold">{{ item.vehicle.model_name }}</div>
+                                <small class="text-muted">{{ item.vehicle.company }}</small>
+                            </td>
+                            <td>
+                                <small class="d-block">From: {{ item.booking_from|date:"M d, Y H:i" }}</small>
+                                <small class="d-block text-muted">To: {{ item.booking_to|date:"M d, Y H:i" }}</small>
+                            </td>
+                            <td class="text-success font-weight-bold">₹{{ item.booking_amount }}</td>
+                            <td>
+                                <a href="/admin-panel/booking/{{ item.id }}/toggle-confirm/" class="btn btn-sm {% if item.is_confirmed %}btn-success{% else %}btn-warning text-dark{% endif %}" title="Click to toggle confirmation">
+                                    {% if item.is_confirmed %}
+                                    <i class="fa fa-check mr-1"></i> Confirmed
+                                    {% else %}
+                                    <i class="fa fa-hourglass-half mr-1"></i> Pending
+                                    {% endif %}
+                                </a>
+                                {% if item.cancellation_status != 'No' %}
+                                <span class="badge badge-danger d-block mt-1">Cancelled</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if item.payment_status == 'Done' %}badge-success{% elif item.payment_status == 'Pending' %}badge-warning text-dark{% else %}badge-secondary{% endif %}">
+                                    {{ item.payment_status|default:"Pending" }}
+                                </span>
+                                <small class="d-block text-muted">via {{ item.payment_mode|default:"offline" }}</small>
+                            </td>
+                            <td>
+                                <a href="/admin-panel/bookings/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Booking"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/bookings/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Booking"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'states' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td class="font-weight-bold">{{ item.name }}</td>
+                            <td>
+                                <a href="/admin-panel/states/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit State"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/states/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete State"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'cities' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td class="font-weight-bold">{{ item.name }}</td>
+                            <td><span class="badge badge-light border">{{ item.state.name }}</span></td>
+                            <td>
+                                <a href="/admin-panel/cities/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit City"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/cities/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete City"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'areas' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td class="font-weight-bold">{{ item.name }}</td>
+                            <td><span class="badge badge-light border">{{ item.city.name }}</span></td>
+                            <td>
+                                <a href="/admin-panel/areas/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Area"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/areas/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Area"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'complaints' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td>
+                                <div class="font-weight-bold">{{ item.user.name }}</div>
+                                <small class="text-muted">{{ item.user.email_id }}</small>
+                            </td>
+                            <td>{{ item.vehicle.model_name }}</td>
+                            <td><p class="mb-0 text-muted" style="max-width: 320px;">{{ item.description }}</p></td>
+                            <td><small class="text-muted">{{ item.date|date:"M d, Y" }}</small></td>
+                            <td>
+                                <a href="/admin-panel/complaints/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Complaint"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/complaints/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Complaint"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'feedbacks' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td>
+                                <div class="font-weight-bold">{{ item.user.name }}</div>
+                                <small class="text-muted">{{ item.user.email_id }}</small>
+                            </td>
+                            <td>{{ item.vehicle.model_name }}</td>
+                            <td>
+                                <span class="text-warning font-weight-bold" style="letter-spacing: 2px;">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= item.rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </span>
+                                <small class="text-muted">({{ item.rating }}/5)</small>
+                            </td>
+                            <td><p class="mb-0 text-muted" style="max-width: 300px;">{{ item.comment }}</p></td>
+                            <td><small class="text-muted">{{ item.date|date:"M d, Y" }}</small></td>
+                            <td>
+                                <a href="/admin-panel/feedbacks/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Feedback"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/feedbacks/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Feedback"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'contacts' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td class="font-weight-bold">{{ item.name }}</td>
+                            <td><a href="mailto:{{ item.email }}">{{ item.email }}</a></td>
+                            <td class="font-weight-bold text-dark">{{ item.subject }}</td>
+                            <td><p class="mb-0 text-muted" style="max-width: 320px;">{{ item.message }}</p></td>
+                            <td>
+                                <a href="/admin-panel/contacts/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Message"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/contacts/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Message"><i class="fa fa-trash"></i></a>
+                            </td>
+
+                        {% elif config.slug == 'chatmessages' %}
+                            <td class="font-weight-bold">#{{ item.id }}</td>
+                            <td>
+                                <div class="font-weight-bold">{{ item.user.name }}</div>
+                                <small class="text-muted">{{ item.user.email_id }}</small>
+                            </td>
+                            <td><p class="mb-0 text-dark" style="max-width: 250px;">{{ item.message }}</p></td>
+                            <td><p class="mb-0 text-muted" style="max-width: 280px;">{{ item.response }}</p></td>
+                            <td><small class="text-muted">{{ item.created_at|date:"M d, H:i" }}</small></td>
+                            <td>
+                                <a href="/admin-panel/chatmessages/{{ item.id }}/edit/" class="btn btn-sm btn-outline-primary btn-action" title="Edit Chat Message"><i class="fa fa-pencil-alt"></i></a>
+                                <a href="/admin-panel/chatmessages/{{ item.id }}/delete/" class="btn btn-sm btn-outline-danger btn-action" title="Delete Chat Message"><i class="fa fa-trash"></i></a>
+                            </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center py-5 text-muted">
+                            <i class="fa fa-inbox mb-2 d-block" style="font-size: 36px; opacity: 0.3;"></i>
+                            No {{ config.verbose_name_plural|lower }} found.
+                            {% if search_query %}
+                            <div class="mt-2">
+                                <a href="/admin-panel/{{ config.slug }}/" class="btn btn-sm btn-outline-primary">Clear search filter</a>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+            <div class="text-muted small">
+                Showing page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }} ({{ total_count }} total entries)
+            </div>
+            <ul class="pagination pagination-sm mb-0">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">&laquo; Prev</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">&laquo; Prev</span></li>
+                {% endif %}
+
+                {% for p in page_obj.paginator.page_range %}
+                    {% if p == page_obj.number %}
+                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% elif p > page_obj.number|add:'-3' and p < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ p }}{% if search_query %}&q={{ search_query }}{% endif %}">{{ p }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}">Next &raquo;</a>
+                </li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>
+                {% endif %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

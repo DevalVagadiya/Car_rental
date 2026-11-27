@@ -1,0 +1,296 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Dashboard - Royal Cars Admin{% endblock %}
+{% block page_heading %}Admin Overview & Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- Top Callout Banner -->
+    <div class="alert bg-white border-0 shadow-sm p-4 rounded-lg mb-4 d-flex flex-wrap justify-content-between align-items-center">
+        <div>
+            <h4 class="font-weight-bold text-dark mb-1">
+                <i class="fa fa-tachometer-alt text-warning mr-2"></i> Welcome to Royal Cars Master Admin Panel
+            </h4>
+            <p class="text-muted mb-0">
+                Manage all 10 models (Users, Vehicles, Bookings, States, Cities, Areas, Complaints, Feedbacks, Contacts, Chatbot) directly from here or access the default Django Admin.
+            </p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="/admin/" target="_blank" class="btn btn-primary font-weight-bold shadow-sm mr-2">
+                <i class="fa fa-external-link-alt mr-2"></i> Open Default Django Admin
+            </a>
+            <a href="/admin-panel/vehicles/add/" class="btn btn-warning text-dark font-weight-bold shadow-sm">
+                <i class="fa fa-plus-circle mr-1"></i> Add Vehicle
+            </a>
+        </div>
+    </div>
+
+    <!-- Metrics Stat Cards -->
+    <div class="row">
+        <!-- Total Revenue -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-white p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px;">Total Revenue (Done)</div>
+                        <h3 class="font-weight-bold text-success mb-0 mt-1">₹{{ total_revenue }}</h3>
+                        <small class="text-muted font-weight-medium">From completed bookings</small>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(40, 167, 69, 0.1);">
+                        <i class="fa fa-rupee-sign text-success" style="font-size: 26px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-white p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px;">Total Bookings</div>
+                        <h3 class="font-weight-bold text-primary mb-0 mt-1">{{ counts.bookings }}</h3>
+                        <small class="text-muted font-weight-medium">
+                            <span class="text-success font-weight-bold">{{ confirmed_bookings }} confirmed</span> / {{ pending_bookings }} pending
+                        </small>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(25, 50, 60, 0.1);">
+                        <i class="fa fa-calendar-check text-primary" style="font-size: 26px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vehicles -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-white p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px;">Vehicles Listed</div>
+                        <h3 class="font-weight-bold text-dark mb-0 mt-1">{{ counts.vehicles }}</h3>
+                        <small class="text-muted font-weight-medium">Across {{ counts.cities }} cities</small>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(247, 127, 0, 0.1);">
+                        <i class="fa fa-car text-warning" style="font-size: 26px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stat-card bg-white p-3">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="text-uppercase text-muted font-weight-bold" style="font-size: 11px;">Registered Users</div>
+                        <h3 class="font-weight-bold text-info mb-0 mt-1">{{ counts.users }}</h3>
+                        <small class="text-muted font-weight-medium">
+                            <span class="text-info">{{ lessors }} Lessors</span> &bull; {{ lessees }} Lessees
+                        </small>
+                    </div>
+                    <div class="rounded-circle p-3" style="background: rgba(23, 162, 184, 0.1);">
+                        <i class="fa fa-users text-info" style="font-size: 26px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation to All 10 Models -->
+    <div class="card table-card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 font-weight-bold text-dark"><i class="fa fa-cubes text-primary mr-2"></i> All Models Navigation</h6>
+            <span class="badge badge-secondary">10 Models Registered</span>
+        </div>
+        <div class="card-body p-4">
+            <div class="row">
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/users/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-users text-primary mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Users</span>
+                        <small class="text-muted">{{ counts.users }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/vehicles/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-car text-warning mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Vehicles</span>
+                        <small class="text-muted">{{ counts.vehicles }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/bookings/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-calendar-check text-success mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Bookings</span>
+                        <small class="text-muted">{{ counts.bookings }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/states/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-map-marked-alt text-info mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">States</span>
+                        <small class="text-muted">{{ counts.states }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/cities/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-city text-secondary mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Cities</span>
+                        <small class="text-muted">{{ counts.cities }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/areas/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-map-pin text-danger mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Areas</span>
+                        <small class="text-muted">{{ counts.areas }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/complaints/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-exclamation-triangle text-danger mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Complaints</span>
+                        <small class="text-muted">{{ counts.complaints }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/feedbacks/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-star text-warning mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Feedbacks</span>
+                        <small class="text-muted">{{ counts.feedbacks }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/contacts/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-envelope text-primary mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Contacts</span>
+                        <small class="text-muted">{{ counts.contacts }} records</small>
+                    </a>
+                </div>
+                <div class="col-md-2 col-sm-4 col-6 mb-3 text-center">
+                    <a href="/admin-panel/chatmessages/" class="btn btn-outline-light border text-dark w-100 py-3 shadow-xs rounded-lg">
+                        <i class="fa fa-comments text-info mb-2 d-block" style="font-size: 22px;"></i>
+                        <span class="font-weight-bold d-block">Chatbot</span>
+                        <small class="text-muted">{{ counts.chatmessages }} records</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Row -->
+    <div class="row">
+        <!-- Recent Bookings Table -->
+        <div class="col-lg-8 mb-4">
+            <div class="card table-card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 font-weight-bold text-dark"><i class="fa fa-calendar-check text-success mr-2"></i> Recent Bookings</h6>
+                    <a href="/admin-panel/bookings/" class="btn btn-sm btn-outline-primary font-weight-bold">View All Bookings</a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-admin mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Car</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in recent_bookings %}
+                            <tr>
+                                <td class="font-weight-bold">#{{ b.id }}</td>
+                                <td>
+                                    <div class="font-weight-bold">{{ b.user.name }}</div>
+                                    <small class="text-muted">{{ b.user.email_id }}</small>
+                                </td>
+                                <td>
+                                    <div class="font-weight-bold">{{ b.vehicle.model_name }}</div>
+                                    <small class="text-muted">{{ b.vehicle.company }}</small>
+                                </td>
+                                <td class="font-weight-bold text-success">₹{{ b.booking_amount }}</td>
+                                <td>
+                                    {% if b.is_confirmed %}
+                                        <span class="badge badge-success px-2 py-1">Confirmed</span>
+                                    {% else %}
+                                        <span class="badge badge-warning text-dark px-2 py-1">Pending</span>
+                                    {% endif %}
+                                    {% if b.payment_status == 'Done' %}
+                                        <span class="badge badge-info px-2 py-1">Paid</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="/admin-panel/booking/{{ b.id }}/toggle-confirm/" class="btn btn-sm {% if b.is_confirmed %}btn-outline-warning{% else %}btn-success{% endif %} btn-action" title="Toggle Confirmation">
+                                        <i class="fa {% if b.is_confirmed %}fa-times{% else %}fa-check{% endif %}"></i>
+                                    </a>
+                                    <a href="/admin-panel/bookings/{{ b.id }}/edit/" class="btn btn-sm btn-outline-secondary btn-action" title="Edit Booking">
+                                        <i class="fa fa-pencil-alt"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No recent bookings found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Inquiries & Complaints -->
+        <div class="col-lg-4 mb-4">
+            <!-- Complaints -->
+            <div class="card table-card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 font-weight-bold text-danger"><i class="fa fa-exclamation-circle mr-2"></i> Recent Complaints</h6>
+                    <a href="/admin-panel/complaints/" class="btn btn-sm btn-outline-danger">All</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for c in recent_complaints %}
+                        <li class="list-group-item px-3 py-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="font-weight-bold text-dark">{{ c.user.name }}</span>
+                                <small class="text-muted">{{ c.date|date:"M d" }}</small>
+                            </div>
+                            <small class="text-primary d-block">{{ c.vehicle.model_name }}</small>
+                            <p class="mb-0 text-muted" style="font-size: 13px;">{{ c.description|truncatechars:70 }}</p>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-3">No complaints reported.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Contact Messages -->
+            <div class="card table-card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 font-weight-bold text-dark"><i class="fa fa-envelope text-info mr-2"></i> Recent Inquiries</h6>
+                    <a href="/admin-panel/contacts/" class="btn btn-sm btn-outline-info">All</a>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for ct in recent_contacts %}
+                        <li class="list-group-item px-3 py-2">
+                            <div class="font-weight-bold">{{ ct.name }}</div>
+                            <small class="text-muted">{{ ct.subject }}</small>
+                            <p class="mb-0 text-muted" style="font-size: 13px;">{{ ct.message|truncatechars:65 }}</p>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-center text-muted py-3">No contact messages.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

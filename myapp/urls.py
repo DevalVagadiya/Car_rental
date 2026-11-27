@@ -1,5 +1,6 @@
 from django.urls import path, include
 from . import views
+from . import admin_views
 
 urlpatterns = [
    path("", views.index, name="index"),
@@ -39,4 +40,14 @@ urlpatterns = [
    path("chatbot", views.chatbot, name="chatbot"),
    path("chatbot_api", views.chatbot_api, name="chatbot_api"),
    path("chatbot/history", views.chatbot_history, name="chatbot_history"),
+
+   # Custom Admin Panel Routes
+   path("admin-panel/", admin_views.admin_dashboard, name="admin_dashboard"),
+   path("admin-panel/<slug:model_slug>/", admin_views.admin_model_list, name="admin_model_list"),
+   path("admin-panel/<slug:model_slug>/add/", admin_views.admin_model_add, name="admin_model_add"),
+   path("admin-panel/<slug:model_slug>/<int:pk>/edit/", admin_views.admin_model_edit, name="admin_model_edit"),
+   path("admin-panel/<slug:model_slug>/<int:pk>/delete/", admin_views.admin_model_delete, name="admin_model_delete"),
+   path("admin-panel/user/<int:pk>/toggle-verify/", admin_views.admin_toggle_user_verify, name="admin_toggle_user_verify"),
+   path("admin-panel/booking/<int:pk>/toggle-confirm/", admin_views.admin_toggle_booking_confirm, name="admin_toggle_booking_confirm"),
+   path("admin-panel/booking/<int:pk>/update-status/", admin_views.admin_update_booking_status, name="admin_update_booking_status"),
 ]

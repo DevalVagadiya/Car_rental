@@ -1,0 +1,98 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}{{ action }} {{ config.name }} - Admin Panel{% endblock %}
+{% block page_heading %}{{ action }} {{ config.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-white shadow-xs rounded-lg py-2 px-3">
+            <li class="breadcrumb-item"><a href="/admin-panel/">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="/admin-panel/{{ config.slug }}/">{{ config.verbose_name_plural }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ action }} {{ config.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card table-card shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 font-weight-bold text-dark">
+                        <i class="fa {% if action == 'Add' %}fa-plus-circle text-success{% else %}fa-edit text-primary{% endif %} mr-2"></i>
+                        {{ action }} {{ config.name }}
+                        {% if instance %}
+                        <span class="text-muted font-weight-normal">(ID: #{{ instance.id }})</span>
+                        {% endif %}
+                    </h5>
+                    <a href="/admin-panel/{{ config.slug }}/" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-arrow-left mr-1"></i> Back to {{ config.verbose_name_plural }}
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="row">
+                            {% for field in form %}
+                            <div class="col-md-{% if field.name == 'description' or field.name == 'comment' or field.name == 'message' or field.name == 'response' or field.name == 'address' %}12{% else %}6{% endif %} mb-3">
+                                <div class="form-group mb-0">
+                                    <label class="font-weight-bold text-dark mb-1" for="{{ field.id_for_label }}">
+                                        {{ field.label }}
+                                        {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                    </label>
+
+                                    <!-- If field has an existing file/image, show thumbnail/link -->
+                                    {% if instance and field.value and field.field.widget.input_type == 'file' %}
+                                    <div class="mb-2 p-2 bg-light border rounded d-flex align-items-center">
+                                        <small class="text-muted mr-2">Current file:</small>
+                                        <a href="{{ field.value.url }}" target="_blank" class="font-weight-bold small text-primary">
+                                            <i class="fa fa-external-link-alt mr-1"></i> View / Download
+                                        </a>
+                                    </div>
+                                    {% endif %}
+
+                                    {{ field }}
+
+                                    {% if field.help_text %}
+                                    <small class="form-text text-muted">{{ field.help_text }}</small>
+                                    {% endif %}
+
+                                    {% if field.errors %}
+                                    <div class="text-danger small mt-1 font-weight-bold">
+                                        {% for error in field.errors %}
+                                            <div><i class="fa fa-exclamation-circle mr-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="border-top pt-4 mt-3 d-flex justify-content-between align-items-center">
+                            <a href="/admin-panel/{{ config.slug }}/" class="btn btn-light border px-4">
+                                <i class="fa fa-times mr-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning text-dark font-weight-bold px-5 shadow-sm">
+                                <i class="fa fa-save mr-1"></i> Save {{ config.name }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

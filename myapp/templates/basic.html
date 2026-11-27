@@ -81,6 +81,9 @@
                         {% endif %}
 
                         {% if request.session.log_user %}
+                        {% if request.session.is_superuser %}
+                        <a href="/admin-panel/" class="nav-item nav-link active font-weight-bold text-warning"><i class="fa fa-tachometer-alt mr-1"></i>Admin Panel</a>
+                        {% endif %}
                         <a href="/logout" class="nav-item nav-link">Log Out</a>
                         <a href="/profile" {% if request.resolver_match.url_name == 'profile' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Profile</a>
                         {% else %}
