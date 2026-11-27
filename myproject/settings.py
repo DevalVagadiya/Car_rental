@@ -31,11 +31,12 @@ SECRET_KEY = 'os.environ.get("SECRET_KEY")'
 DEBUG = True
 
 ALLOWED_HOSTS = [
+    ".onrender.com",
     "car-rental-sigma-mocha.vercel.app",
     ".vercel.app",
     "localhost",
     "127.0.0.1",
-    'car-rental-jkkc.onrender.com'
+    "*"
 ]
 
 
