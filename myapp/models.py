@@ -1,12 +1,13 @@
 from django.db import models
 from django.utils.safestring import mark_safe
+from cloudinary_storage.storage import MediaCloudinaryStorage, RawMediaCloudinaryStorage
 
 class login_table(models.Model):
     name = models.CharField(max_length=100)
     email_id=models.EmailField()
     phone_no=models.CharField(max_length=15)
     password = models.CharField(max_length=300, default="admin")
-    photo = models.ImageField(upload_to="photos")
+    photo = models.ImageField(upload_to="photos", storage=MediaCloudinaryStorage())
     dob = models.DateField()
     address = models.TextField()
 
@@ -66,8 +67,8 @@ class Vehicle(models.Model):
     area = models.ForeignKey(Area, on_delete=models.CASCADE)
     city = models.ForeignKey(City, on_delete=models.CASCADE)
     state = models.ForeignKey(State, on_delete=models.CASCADE)
-    model_photo = models.ImageField(upload_to="photos")
-    rc_book = models.FileField(upload_to="pdfs",default="", null=True, blank=True)
+    model_photo = models.ImageField(upload_to="photos", storage=MediaCloudinaryStorage())
+    rc_book = models.FileField(upload_to="pdfs", storage=RawMediaCloudinaryStorage(), default="", null=True, blank=True)
 
     def photos(self):
         return mark_safe('<img src ="{}" width ="100"/>'.format(self.model_photo.url))

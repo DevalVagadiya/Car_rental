@@ -150,7 +150,7 @@
                         {% if config.slug == 'users' %}
                             <td>
                                 {% if item.photo %}
-                                <img src="{{ item.photo.url }}" class="img-thumb" alt="{{ item.name }}">
+                                <img src="{{ item.photo.url }}" class="img-thumb" alt="{{ item.name }}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'img-thumb bg-light d-flex align-items-center justify-content-center text-muted\'><i class=\'fa fa-user\'></i></div>';">
                                 {% else %}
                                 <div class="img-thumb bg-light d-flex align-items-center justify-content-center text-muted"><i class="fa fa-user"></i></div>
                                 {% endif %}
@@ -182,7 +182,7 @@
                         {% elif config.slug == 'vehicles' %}
                             <td>
                                 {% if item.model_photo %}
-                                <img src="{{ item.model_photo.url }}" class="img-thumb" alt="{{ item.model_name }}">
+                                <img src="{{ item.model_photo.url }}" class="img-thumb" alt="{{ item.model_name }}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'img-thumb bg-light d-flex align-items-center justify-content-center text-muted\'><i class=\'fa fa-car\'></i></div>';">
                                 {% else %}
                                 <div class="img-thumb bg-light d-flex align-items-center justify-content-center text-muted"><i class="fa fa-car"></i></div>
                                 {% endif %}

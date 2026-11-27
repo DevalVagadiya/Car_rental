@@ -49,7 +49,9 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'cloudinary_storage',
     'django.contrib.staticfiles',
+    'cloudinary',
     'myapp.apps.MyappConfig',
 ]
 
@@ -144,6 +146,15 @@ STATICFILES_DIRS = [os.path.join(BASE_DIR,'myapp/static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'static')
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+
+# Cloudinary Configuration
+CLOUDINARY_STORAGE = {
+    'CLOUD_NAME': os.environ.get('CLOUDINARY_CLOUD_NAME', 'f3uxorsm'),
+    'API_KEY': os.environ.get('CLOUDINARY_API_KEY', '581923997342259'),
+    'API_SECRET': os.environ.get('CLOUDINARY_API_SECRET', 'YhrJvrYH_CE3HzpMCtYzXzUv4lA'),
+}
+
+DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.1/ref/settings/#default-auto-field
