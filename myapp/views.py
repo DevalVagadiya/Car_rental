@@ -352,7 +352,7 @@ def forgotpassword(request):
                 return redirect('/login')
             except Exception as e:
                 logger.error(f"Error sending forgot password email: {e}")
-                messages.error(request, 'Unable to send email right now. Please verify server email configuration or try again later.')
+                messages.error(request, 'Unable to send email. Please check server email configuration or try again later.')
                 return redirect('/forgotpasswordpage')
         else:
             messages.error(request, 'No account found with this email address.')
