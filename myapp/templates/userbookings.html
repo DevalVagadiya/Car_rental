@@ -41,9 +41,9 @@
               <th scope="row">{{mb.id}}</th>
               <td>{{mb.vehicle}}</td>
               <td>{{mb.vehicle.vendor.phone_no}}</td>
-              <td>{{mb.booking_date}}</td>
-              <td>{{mb.booking_from}}</td>
-              <td>{{mb.booking_to}}</td>
+              <td>{{mb.booking_date|date:"N j, Y"}}</td>
+              <td>{{mb.booking_from|date:"N j, Y"}}</td>
+              <td>{{mb.booking_to|date:"N j, Y"}}</td>
               <td>{{mb.booking_amount}}</td>
               <td>{{mb.payment_mode}}</td>
               <td>{{mb.payment_status}}</td>

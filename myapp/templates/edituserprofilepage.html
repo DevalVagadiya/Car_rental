@@ -161,4 +161,17 @@
         </div>
     </div>
 </div>
+<script>
+    (function() {
+      var today = new Date();
+      var yyyy = today.getFullYear() - 18;
+      var mm = String(today.getMonth() + 1).padStart(2, '0');
+      var dd = String(today.getDate()).padStart(2, '0');
+      var maxDateStr = yyyy + '-' + mm + '-' + dd;
+      var dobInput = document.getElementById('dob');
+      if (dobInput) {
+        dobInput.setAttribute('max', maxDateStr);
+      }
+    })();
+</script>
 {%endblock%}

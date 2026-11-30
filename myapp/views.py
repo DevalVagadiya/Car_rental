@@ -26,7 +26,7 @@ def index(request):
         citydetail = City.objects.all()
         areadetail = Area.objects.all()
 
-        allcardata = Vehicle.objects.all()
+        allcardata = Vehicle.objects.filter(vendor__is_verified=True)
 
 
         context = {
@@ -46,7 +46,7 @@ def index(request):
     citydetail = City.objects.all()
     areadetail = Area.objects.all()
 
-    allcardata = Vehicle.objects.all()
+    allcardata = Vehicle.objects.filter(vendor__is_verified=True)
 
     context = {
         'statedetail': statedetail,
@@ -122,7 +122,21 @@ def viewdata(request):
         dob = request.POST.get("dob")
         role = request.POST.get("usertype")
         address = request.POST.get("address")
-        file = request.FILES['pp']
+        file = request.FILES.get('pp')
+
+        # Age validation: Must be at least 18 years old
+        if dob:
+            try:
+                from datetime import datetime, date
+                birth_date = datetime.strptime(dob, "%Y-%m-%d").date()
+                today = date.today()
+                age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+                if age < 18:
+                    messages.error(request, 'You must be at least 18 years old to register.')
+                    return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/signup')
+            except (ValueError, TypeError):
+                messages.error(request, 'Please enter a valid Date of Birth.')
+                return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/signup')
 
         try:
             alllogins = login_table.objects.get(email_id=email)
@@ -135,11 +149,11 @@ def viewdata(request):
             messages.success(request, 'Account Created Successfully. you can login now')
         else:
             messages.error(request, 'Account already exist with same email')
-            return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+            return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/signup')
     else:
         messages.error(request, 'error occured')
 
-    return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
+    return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/signup')
 
 def checklogin(request):
     if request.method == 'POST':
@@ -174,6 +188,7 @@ def checklogin(request):
         if user is not None:
             request.session['log_user'] = user.email_id
             request.session['log_id'] = user.id
+            request.session['usertype'] = user.usertype
 
             if user.usertype == "Admin" or "admin" in user.comments.lower():
                 request.session['is_superuser'] = True
@@ -200,6 +215,8 @@ def logout(request):
             del request.session['log_id']
         if 'is_superuser' in request.session:
             del request.session['is_superuser']
+        if 'usertype' in request.session:
+            del request.session['usertype']
         from django.contrib.auth import logout as auth_logout
         auth_logout(request)
         messages.success(request, 'Logged Out')
@@ -268,11 +285,10 @@ def forgotpasswordpage(request):
 
 def forgotpassword(request):
     if request.method == 'POST':
-        username = request.POST.get('email')
+        username = request.POST.get('email', '').strip()
 
         try:
             user = login_table.objects.get(email_id=username)
-
         except login_table.DoesNotExist:
             user = None
 
@@ -299,42 +315,49 @@ def forgotpassword(request):
             for char in range(1, nr_numbers + 1):
                 password_list += random.choice(numbers)
 
-            print(password_list)
             random.shuffle(password_list)
-            print(password_list)
+            password = "".join(password_list)
 
-            password = ""  #we will get final password in this var.
-            for char in password_list:
-                password += char
-
-            ##############################################################
-
-
-            msg = "Hello here it is your new password  "+password   #this variable will be passed as message in mail
-
-            ############ code for sending mail ########################
-
-            from django.core.mail import send_mail
-
-            send_mail(
-                'Your New Password',
-                msg,
-                'pateldeva0165@gmail.com',
-                [username],
-                fail_silently=False,
+            msg = (
+                f"Hello {user.name},\n\n"
+                f"You requested a password reset for your Royal Cars account.\n\n"
+                f"Your temporary password is: {password}\n\n"
+                f"Please log in and change your password immediately from your profile page.\n\n"
+                f"Regards,\n"
+                f"Royal Cars Team"
             )
 
-            #now update the password in model
-            cuser = login_table.objects.get(email_id=username)
-            cuser.password = password
-            cuser.save(update_fields=['password'])
+            ############ code for sending mail ########################
+            from django.core.mail import send_mail
+            from django.conf import settings
+            import logging
+            logger = logging.getLogger(__name__)
 
-            print('Mail sent')
-            messages.info(request, 'mail is sent successfully to your registered email')
-            return redirect(index)
+            sender_email = getattr(settings, 'EMAIL_HOST_USER', 'pateldeva0165@gmail.com')
+
+            try:
+                send_mail(
+                    'Your New Password - Royal Cars',
+                    msg,
+                    sender_email,
+                    [username],
+                    fail_silently=False,
+                )
+
+                # Update the password in model only if mail was successfully sent
+                user.password = password
+                user.save(update_fields=['password'])
+
+                messages.success(request, 'A new password has been sent to your registered email.')
+                return redirect('/login')
+            except Exception as e:
+                logger.error(f"Error sending forgot password email: {e}")
+                messages.error(request, 'Unable to send email right now. Please verify server email configuration or try again later.')
+                return redirect('/forgotpasswordpage')
         else:
-            messages.info(request, 'This account does not exist')
-    return redirect(index)
+            messages.error(request, 'No account found with this email address.')
+            return redirect('/forgotpasswordpage')
+    return redirect('/forgotpasswordpage')
 
 
 def changepwdpage(request):
@@ -484,7 +507,7 @@ def allcars(request):
         citydetail = City.objects.all()
         areadetail = Area.objects.all()
 
-        allcardata = Vehicle.objects.all()
+        allcardata = Vehicle.objects.filter(vendor__is_verified=True)
 
         page = request.GET.get('page', 1)
         paginator = Paginator(allcardata, 3)  # Set the number of items per page
@@ -515,7 +538,7 @@ def allcars(request):
     citydetail = City.objects.all()
     areadetail = Area.objects.all()
 
-    allcardata = Vehicle.objects.all()
+    allcardata = Vehicle.objects.filter(vendor__is_verified=True)
 
     page = request.GET.get('page', 1)
     paginator = Paginator(allcardata, 3)  # Set the number of items per page
@@ -657,6 +680,9 @@ def removecar(request, rcid):
 
 def bookcar(request):
     uid = request.session.get('log_id')
+    if not uid:
+        messages.error(request, 'Please log in to book a vehicle.')
+        return redirect('login')
 
     if request.method == 'POST':
         booking_from = request.POST.get("bookingfrom")
@@ -1020,7 +1046,7 @@ def searchcar(request):
         city = request.POST.get("city")
         state = request.POST.get("state")
 
-    fetchveh = Vehicle.objects.filter(area=Area(id=area),city=City(id=city),state=State(id=state))
+    fetchveh = Vehicle.objects.filter(area=Area(id=area), city=City(id=city), state=State(id=state), vendor__is_verified=True)
 
     try:
         uid = request.session['log_id']
@@ -1047,7 +1073,7 @@ def searchcar(request):
 
     except:
         pass
-    fetchveh = Vehicle.objects.filter(area=Area(id=area), city=City(id=city), state=State(id=state))
+    fetchveh = Vehicle.objects.filter(area=Area(id=area), city=City(id=city), state=State(id=state), vendor__is_verified=True)
 
     statedetail = State.objects.all()
     citydetail = City.objects.all()
@@ -1112,6 +1138,20 @@ def updateprofile(request):
             uaddress = request.POST.get("address")
             udob = request.POST.get("dob")
 
+            # Age validation: Must be at least 18 years old
+            if udob:
+                try:
+                    from datetime import datetime, date
+                    birth_date = datetime.strptime(udob, "%Y-%m-%d").date()
+                    today = date.today()
+                    age = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+                    if age < 18:
+                        messages.error(request, 'You must be at least 18 years old.')
+                        return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/profile')
+                except (ValueError, TypeError):
+                    messages.error(request, 'Please enter a valid Date of Birth.')
+                    return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/profile')
+
             userdata.name = uname
             userdata.phone_no = uphone
             userdata.email_id = uemail
@@ -1149,10 +1189,10 @@ def chatbot(request):
     try:
         uid = request.session['log_id']
         userdata = login_table.objects.get(id=uid)
+        if userdata.usertype == "Lessor":
+            return redirect('index')
         chat_messages = ChatMessage.objects.filter(user=userdata)
         Owner = False
-        if userdata.usertype == "Lessor":
-            Owner = True
 
         context = {
             'userdata': userdata,
@@ -1172,6 +1212,13 @@ def chatbot_api(request):
 
         if not user_id:
             return JsonResponse({'error': 'User not logged in'}, status=401)
+
+        try:
+            user_obj = login_table.objects.get(id=user_id)
+            if user_obj.usertype == "Lessor":
+                return JsonResponse({'error': 'Chatbot is not available for lessors'}, status=403)
+        except login_table.DoesNotExist:
+            pass
 
         if not message:
             return JsonResponse({'error': 'Empty message received'}, status=400)

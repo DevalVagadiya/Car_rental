@@ -164,7 +164,9 @@
 
     <!-- Template Javascript -->
     <script src=" {% static 'js/main.js' %} "></script>
+    {% if request.session.usertype != 'Lessor' and not Owner and userdata.usertype != 'Lessor' %}
     {% include 'chatbot_widget.html' %}
+    {% endif %}
 </body>
 {% block js %} {% endblock %}
 

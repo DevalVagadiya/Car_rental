@@ -38,10 +38,14 @@
                                     <input type="password" name="password" class="form-control p-4" placeholder="Your Password" required="required">
                                 </div>
                             </div>
-                            <div>
-                                <button class="btn btn-primary py-3 px-5" type="submit">Sign In</button>
+                            <div class="d-flex align-items-center mb-3">
+                                <button class="btn btn-primary py-3 px-5 mr-3" type="submit">Sign In</button>
+                                <a href="/signup" class="btn btn-primary py-3 px-5">Sign Up</a>
                             </div>
-                            <a href="/forgotpasswordpage">Forgot Password?</a>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="/forgotpasswordpage">Forgot Password?</a>
+                                <span class="text-muted">Don't have an account? <a href="/signup" class="font-weight-bold text-primary">Sign Up</a></span>
+                            </div>
                         </form>
                     </div>
                 </div>

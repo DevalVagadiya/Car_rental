@@ -1,4 +1,5 @@
 {% load static %}
+{% if request.session.usertype != 'Lessor' and not Owner and userdata.usertype != 'Lessor' %}
 <style>
     .chatbot-toggler {
         position: fixed;
@@ -369,3 +370,4 @@
     });
 
 </script>
+{% endif %}

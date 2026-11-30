@@ -47,7 +47,8 @@
 
                                 <div class="col-6 form-group">
                                     <label for="dob">Date of birth:</label>
-                                    <input id="dob" name="dob" type="date" class="form-control p-3" style="height:50px" max="2050-01-01" placeholder="" required="required">
+                                    <input id="dob" name="dob" type="date" class="form-control p-3" style="height:50px" placeholder="" required="required">
+                                    <span id="dobError" class="error text-danger small d-block"></span>
                                 </div>
                                 <div class="col-6 form-group">
                                     <label for="pp">You are:</label>
@@ -81,6 +82,19 @@
 
 
 <script>
+    // Enforce 18+ Date of Birth restriction
+    (function() {
+      var today = new Date();
+      var yyyy = today.getFullYear() - 18;
+      var mm = String(today.getMonth() + 1).padStart(2, '0');
+      var dd = String(today.getDate()).padStart(2, '0');
+      var maxDateStr = yyyy + '-' + mm + '-' + dd;
+      var dobInput = document.getElementById('dob');
+      if (dobInput) {
+        dobInput.setAttribute('max', maxDateStr);
+      }
+    })();
+
     function setupFormValidation(formId) {
       var form = document.getElementById(formId);
       form.addEventListener('submit', function(event) {
@@ -98,6 +112,18 @@
           displayError(form, 'passwordError', 'Password should contain at least 1 uppercase, 1 lowercase, 1 number, 1 special character, and be between 8 and 16 characters.');
           event.preventDefault();
         }
+
+        // Validate age (must be 18+)
+        var dobInput = form.querySelector('[name="dob"]');
+        if (dobInput && dobInput.value) {
+          var dobVal = new Date(dobInput.value);
+          var today = new Date();
+          var eighteenYearsAgo = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate());
+          if (dobVal > eighteenYearsAgo) {
+            displayError(form, 'dobError', 'You must be at least 18 years old to register.');
+            event.preventDefault();
+          }
+        }
       });
     }
 
@@ -109,7 +135,9 @@
 
     function displayError(form, id, message) {
       var errorElement = form.querySelector('#' + id);
-      errorElement.textContent = message;
+      if (errorElement) {
+        errorElement.textContent = message;
+      }
     }
 
     function clearErrors(form) {
