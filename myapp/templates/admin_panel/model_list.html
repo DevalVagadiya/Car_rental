@@ -76,6 +76,7 @@
                             <th>Name</th>
                             <th>Email</th>
                             <th>Phone</th>
+                            <th>Documents</th>
                             <th>Role</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -158,6 +159,17 @@
                             <td class="font-weight-bold">{{ item.name }}</td>
                             <td>{{ item.email_id }}</td>
                             <td>{{ item.phone_no }}</td>
+                            <td>
+                                {% if item.license %}
+                                <a href="{{ item.license.url }}" target="_blank" class="badge badge-info mb-1 d-inline-block" title="View Driving License"><i class="fa fa-id-card mr-1"></i>License</a>
+                                {% endif %}
+                                {% if item.adhar_card %}
+                                <a href="{{ item.adhar_card.url }}" target="_blank" class="badge badge-secondary d-inline-block" title="View Aadhar Card"><i class="fa fa-address-card mr-1"></i>Aadhar</a>
+                                {% endif %}
+                                {% if not item.license and not item.adhar_card %}
+                                <span class="text-muted small">None</span>
+                                {% endif %}
+                            </td>
                             <td>
                                 {% if item.usertype == 'Lessor' %}
                                 <span class="badge badge-info px-2 py-1">Lessor (Owner)</span>

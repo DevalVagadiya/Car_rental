@@ -46,6 +46,27 @@
                         <div class="row">
                             {% for field in form %}
                             <div class="col-md-{% if field.name == 'description' or field.name == 'comment' or field.name == 'message' or field.name == 'response' or field.name == 'address' %}12{% else %}6{% endif %} mb-3">
+                                {% if field.field.widget.input_type == 'checkbox' %}
+                                <div class="form-group mb-0 pt-md-4">
+                                    <div class="form-check">
+                                        {{ field }}
+                                        <label class="form-check-label font-weight-bold text-dark ml-1" for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                            {% if field.field.required %}<span class="text-danger">*</span>{% endif %}
+                                        </label>
+                                    </div>
+                                    {% if field.help_text %}
+                                    <small class="form-text text-muted">{{ field.help_text }}</small>
+                                    {% endif %}
+                                    {% if field.errors %}
+                                    <div class="text-danger small mt-1 font-weight-bold">
+                                        {% for error in field.errors %}
+                                            <div><i class="fa fa-exclamation-circle mr-1"></i>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% else %}
                                 <div class="form-group mb-0">
                                     <label class="font-weight-bold text-dark mb-1" for="{{ field.id_for_label }}">
                                         {{ field.label }}
@@ -76,6 +97,7 @@
                                     </div>
                                     {% endif %}
                                 </div>
+                                {% endif %}
                             </div>
                             {% endfor %}
                         </div>

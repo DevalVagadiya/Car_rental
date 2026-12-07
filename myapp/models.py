@@ -8,6 +8,8 @@ class login_table(models.Model):
     phone_no=models.CharField(max_length=15)
     password = models.CharField(max_length=300, default="admin")
     photo = models.ImageField(upload_to="photos", storage=MediaCloudinaryStorage())
+    license = models.ImageField(upload_to="photos", storage=MediaCloudinaryStorage(), null=True, blank=True)
+    adhar_card = models.ImageField(upload_to="photos", storage=MediaCloudinaryStorage(), null=True, blank=True)
     dob = models.DateField()
     address = models.TextField()
 
@@ -95,7 +97,6 @@ class Booking(models.Model):
     pslist = (
         ("Pending", "Pending"),
         ("Done", "Done"),
-        ("Offline", "Offline"),
     )
     payment_status = models.CharField(max_length=255, choices=pslist, default="")
     cancellation_status = models.CharField(max_length=255, default="No")

@@ -123,6 +123,8 @@ def viewdata(request):
         role = request.POST.get("usertype")
         address = request.POST.get("address")
         file = request.FILES.get('pp')
+        license_file = request.FILES.get('license')
+        adhar_file = request.FILES.get('adhar_card')
 
         # Age validation: Must be at least 18 years old
         if dob:
@@ -144,9 +146,29 @@ def viewdata(request):
             alllogins = None
 
         if alllogins is None:
-            logindata = login_table(name=name,email_id=email, phone_no=phone, password=password, photo=file, dob=dob, address=address, usertype=role, comments="Account Created")
+            logindata = login_table(
+                name=name,
+                email_id=email,
+                phone_no=phone,
+                password=password,
+                photo=file,
+                license=license_file,
+                adhar_card=adhar_file,
+                dob=dob,
+                address=address,
+                usertype=role,
+                comments="Account Created",
+            )
             logindata.save()
-            messages.success(request, 'Account Created Successfully. you can login now')
+
+            request.session['log_user'] = logindata.email_id
+            request.session['log_id'] = logindata.id
+            request.session['usertype'] = logindata.usertype
+            request.session['is_superuser'] = False
+            request.session.save()
+
+            messages.success(request, 'Account Created Successfully! Welcome to Royal Cars.')
+            return redirect('index')
         else:
             messages.error(request, 'Account already exist with same email')
             return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/signup')
@@ -684,6 +706,16 @@ def bookcar(request):
         messages.error(request, 'Please log in to book a vehicle.')
         return redirect('login')
 
+    try:
+        booking_user = login_table.objects.get(id=uid)
+    except login_table.DoesNotExist:
+        messages.error(request, 'User account not found.')
+        return redirect('login')
+
+    if not booking_user.is_verified:
+        messages.error(request, 'Your profile is not verified. Please contact the admin to verify your profile before booking.')
+        return HttpResponseRedirect(request.META.get('HTTP_REFERER') or '/')
+
     if request.method == 'POST':
         booking_from = request.POST.get("bookingfrom")
         paymentmode = request.POST.get("payment")
@@ -717,7 +749,7 @@ def bookcar(request):
                 vehicle=vehicle,
                 booking_from=booking_from,
                 booking_to=booking_to,
-                is_confirmed=True,
+                is_confirmed=False,
                 payment_mode=paymentmode,
                 booking_amount=totalAmount,
                 payment_status="Done"
@@ -728,13 +760,13 @@ def bookcar(request):
                 vehicle=vehicle,
                 booking_from=booking_from,
                 booking_to=booking_to,
-                is_confirmed=True,
+                is_confirmed=False,
                 payment_mode=paymentmode,
                 booking_amount=totalAmount,
-                payment_status="Offline"
+                payment_status="Pending"
             )
 
-        messages.success(request, 'Vehicle Booked Successfully.')
+        messages.success(request, 'Booking submitted successfully! Waiting for admin approval.')
         return HttpResponseRedirect(request.META.get('HTTP_REFERER'))
 
     else:

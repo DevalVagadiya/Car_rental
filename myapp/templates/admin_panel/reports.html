@@ -1,0 +1,202 @@
+{% extends 'admin_panel/base.html' %}
+
+{% block title %}Booking Reports{% endblock %}
+{% block page_heading %}Booking Reports{% endblock %}
+{% block page_title %}Booking Reports{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        #sidebar, .admin-topbar, .no-print {
+            display: none !important;
+        }
+        #content-wrapper {
+            margin-left: 0 !important;
+        }
+        .admin-main {
+            padding: 0 !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #ddd !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Filters Card -->
+<div class="card mb-4 no-print">
+    <div class="card-header bg-white py-3 d-flex flex-wrap align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-dark"><i class="fa fa-filter text-warning mr-2"></i>Filter Booking Report</h6>
+        <div>
+            <a href="/admin-panel/reports/download/?filter_type={{ filter_type }}&daily_date={{ daily_date }}&month={{ month_val }}&start_date={{ start_date }}&end_date={{ end_date }}&approval_status={{ approval_status }}" class="btn btn-sm btn-success mr-2">
+                <i class="fa fa-download mr-1"></i> Download CSV
+            </a>
+            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">
+                <i class="fa fa-print mr-1"></i> Print / PDF
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="get" action="/admin-panel/reports/" class="row align-items-end">
+            <div class="col-md-3 form-group mb-2">
+                <label class="small font-weight-bold text-muted">Report Type</label>
+                <select name="filter_type" id="filter_type" class="form-control" onchange="toggleFilterInputs()">
+                    <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Bookings</option>
+                    <option value="daily" {% if filter_type == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="monthly" {% if filter_type == 'monthly' %}selected{% endif %}>Month-Wise</option>
+                    <option value="date_range" {% if filter_type == 'date_range' %}selected{% endif %}>Date-Wise (Range)</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 form-group mb-2 filter-input" id="daily_group" style="display: none;">
+                <label class="small font-weight-bold text-muted">Select Date</label>
+                <input type="date" name="daily_date" value="{{ daily_date }}" class="form-control">
+            </div>
+
+            <div class="col-md-3 form-group mb-2 filter-input" id="monthly_group" style="display: none;">
+                <label class="small font-weight-bold text-muted">Select Month</label>
+                <input type="month" name="month" value="{{ month_val }}" class="form-control">
+            </div>
+
+            <div class="col-md-2 form-group mb-2 filter-input" id="start_group" style="display: none;">
+                <label class="small font-weight-bold text-muted">From Date</label>
+                <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+            </div>
+
+            <div class="col-md-2 form-group mb-2 filter-input" id="end_group" style="display: none;">
+                <label class="small font-weight-bold text-muted">To Date</label>
+                <input type="date" name="end_date" value="{{ end_date }}" class="form-control">
+            </div>
+
+            <div class="col-md-2 form-group mb-2">
+                <label class="small font-weight-bold text-muted">Approval Status</label>
+                <select name="approval_status" class="form-control">
+                    <option value="all" {% if approval_status == 'all' %}selected{% endif %}>All</option>
+                    <option value="confirmed" {% if approval_status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="pending" {% if approval_status == 'pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+
+            <div class="col-md-2 form-group mb-2">
+                <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-search mr-1"></i> Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-primary h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Bookings</div>
+                <div class="h4 mb-0 font-weight-bold text-dark">{{ total_bookings }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-success h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Total Revenue</div>
+                <div class="h4 mb-0 font-weight-bold text-dark">₹{{ total_revenue }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-info h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Confirmed</div>
+                <div class="h4 mb-0 font-weight-bold text-dark">{{ confirmed_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-left-warning h-100 py-2">
+            <div class="card-body">
+                <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Approval</div>
+                <div class="h4 mb-0 font-weight-bold text-dark">{{ pending_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Table -->
+<div class="card">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-dark">Booking Report Data ({{ total_bookings }} records)</h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>Booking Date</th>
+                        <th>Rental Period</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Approval</th>
+                        <th>Cancellation</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in bookings %}
+                    <tr>
+                        <td class="font-weight-bold">#{{ b.id }}</td>
+                        <td>
+                            <div class="font-weight-bold">{{ b.user.name }}</div>
+                            <small class="text-muted">{{ b.user.phone_no }}</small>
+                        </td>
+                        <td>
+                            <div class="font-weight-bold">{{ b.vehicle.model_name }}</div>
+                            <small class="text-muted">{{ b.vehicle.company }}</small>
+                        </td>
+                        <td><small>{{ b.booking_date|date:"M d, Y" }}</small></td>
+                        <td>
+                            <small class="d-block">From: {{ b.booking_from|date:"M d, Y" }}</small>
+                            <small class="d-block text-muted">To: {{ b.booking_to|date:"M d, Y" }}</small>
+                        </td>
+                        <td class="font-weight-bold text-success">₹{{ b.booking_amount }}</td>
+                        <td>
+                            <span class="badge {% if b.payment_status == 'Done' %}badge-success{% else %}badge-secondary{% endif %}">{{ b.payment_status|default:"Pending" }}</span>
+                            <small class="d-block text-muted">{{ b.payment_mode|default:"offline" }}</small>
+                        </td>
+                        <td>
+                            {% if b.is_confirmed %}
+                            <span class="badge badge-success">Confirmed</span>
+                            {% else %}
+                            <span class="badge badge-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ b.cancellation_status }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            No bookings found for the selected filter criteria.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleFilterInputs() {
+        var type = document.getElementById('filter_type').value;
+        document.getElementById('daily_group').style.display = (type === 'daily') ? 'block' : 'none';
+        document.getElementById('monthly_group').style.display = (type === 'monthly') ? 'block' : 'none';
+        document.getElementById('start_group').style.display = (type === 'date_range') ? 'block' : 'none';
+        document.getElementById('end_group').style.display = (type === 'date_range') ? 'block' : 'none';
+    }
+    toggleFilterInputs();
+</script>
+{% endblock %}

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 {% load static %}
+
 <head>
     <meta charset="utf-8">
     <title>{% block title %} {% endblock %}</title>
@@ -13,7 +14,8 @@
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rubik&display=swap"
+        rel="stylesheet">
 
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.0/css/all.min.css" rel="stylesheet">
@@ -53,10 +55,14 @@
                 </button>
                 <div class="collapse navbar-collapse justify-content-between px-3" id="navbarCollapse">
                     <div class="navbar-nav ml-auto py-0">
-                        <a href="/" {% if request.resolver_match.url_name == 'index' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Home</a>
-                        <a href="/about" {% if request.resolver_match.url_name == 'about' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>About</a>
-                        <a href="/contact" {% if request.resolver_match.url_name == 'contact' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Contact</a>
-                        <a href="/listings" {% if request.resolver_match.url_name == 'listings' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Listing</a>
+                        <a href="/" {% if request.resolver_match.url_name == 'index' %} class="nav-item nav-link active"
+                            {% else %} class="nav-item nav-link" {% endif %}>Home</a>
+                        <a href="/about" {% if request.resolver_match.url_name == 'about' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>About</a>
+                        <a href="/contact" {% if request.resolver_match.url_name == 'contact' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Contact</a>
+                        <a href="/listings" {% if request.resolver_match.url_name == 'listings' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Listing</a>
                         {% if request.session.log_user %}
                         {% if Owner %}
                         <div class="nav-item dropdown">
@@ -82,10 +88,14 @@
 
                         {% if request.session.log_user %}
                         <a href="/logout" class="nav-item nav-link">Log Out</a>
-                        <a href="/profile" {% if request.resolver_match.url_name == 'profile' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Profile</a>
+                        <a href="/profile" {% if request.resolver_match.url_name == 'profile' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Profile</a>
                         {% else %}
-                        <a href="/login" {% if request.resolver_match.url_name == 'login' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Log In</a>
-                        <a href="/signup" {% if request.resolver_match.url_name == 'signup' %} class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Sign Up</a>
+                        <a href="/login" {% if request.resolver_match.url_name == 'login' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Log In</a>
+                        <a href="/signup" {% if request.resolver_match.url_name == 'signup' %}
+                            class="nav-item nav-link active" {% else %} class="nav-item nav-link" {% endif %}>Sign
+                            Up</a>
                         {% endif %}
 
                     </div>
@@ -103,7 +113,8 @@
         <div class="row pt-5">
             <div class="col-lg-4 col-md-6 mb-5">
                 <h4 class="text-uppercase text-light mb-4">Get In Touch</h4>
-                <p class="mb-2"><i class="fa fa-map-marker-alt text-white mr-3"></i>123, Vraj Avenue Complex, Ahmedabad</p>
+                <p class="mb-2"><i class="fa fa-map-marker-alt text-white mr-3"></i>123, Vraj Avenue Complex, Ahmedabad
+                </p>
                 <p class="mb-2"><i class="fa fa-phone-alt text-white mr-3"></i>+91 9879675120</p>
                 <p><i class="fa fa-envelope text-white mr-3"></i>info@example.com</p>
             </div>
@@ -112,8 +123,10 @@
                 <div class="d-flex flex-column justify-content-start">
                     <a class="text-body mb-2" href="/"><i class="fa fa-angle-right text-white mr-2"></i>Home</a>
                     <a class="text-body mb-2" href="about"><i class="fa fa-angle-right text-white mr-2"></i>About</a>
-                    <a class="text-body mb-2" href="/contact"><i class="fa fa-angle-right text-white mr-2"></i>Contact Us</a>
-                    <a class="text-body mb-2" href="/listings"><i class="fa fa-angle-right text-white mr-2"></i>Listing</a>
+                    <a class="text-body mb-2" href="/contact"><i class="fa fa-angle-right text-white mr-2"></i>Contact
+                        Us</a>
+                    <a class="text-body mb-2" href="/listings"><i
+                            class="fa fa-angle-right text-white mr-2"></i>Listing</a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6 mb-5">
@@ -164,9 +177,6 @@
 
     <!-- Template Javascript -->
     <script src=" {% static 'js/main.js' %} "></script>
-    {% if request.session.usertype != 'Lessor' and not Owner and userdata.usertype != 'Lessor' %}
-    {% include 'chatbot_widget.html' %}
-    {% endif %}
 </body>
 {% block js %} {% endblock %}
 

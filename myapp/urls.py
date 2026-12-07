@@ -43,6 +43,8 @@ urlpatterns = [
 
    # Custom Admin Panel Routes
    path("admin-panel/", admin_views.admin_dashboard, name="admin_dashboard"),
+   path("admin-panel/reports/", admin_views.admin_booking_reports, name="admin_booking_reports"),
+   path("admin-panel/reports/download/", admin_views.admin_booking_reports_download, name="admin_booking_reports_download"),
    path("admin-panel/<slug:model_slug>/", admin_views.admin_model_list, name="admin_model_list"),
    path("admin-panel/<slug:model_slug>/add/", admin_views.admin_model_add, name="admin_model_add"),
    path("admin-panel/<slug:model_slug>/<int:pk>/edit/", admin_views.admin_model_edit, name="admin_model_edit"),

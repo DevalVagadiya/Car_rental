@@ -29,7 +29,7 @@ class LoginTableAdminForm(BootstrapModelForm):
 
     class Meta:
         model = login_table
-        fields = ['name', 'email_id', 'phone_no', 'password', 'photo', 'dob', 'address', 'usertype', 'is_verified', 'comments']
+        fields = ['name', 'email_id', 'phone_no', 'password', 'photo', 'license', 'adhar_card', 'dob', 'address', 'usertype', 'is_verified', 'comments']
         widgets = {
             'address': forms.Textarea(attrs={'rows': 3}),
         }

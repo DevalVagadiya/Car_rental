@@ -1,4 +1,5 @@
 import csv
+from datetime import datetime
 from functools import wraps
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse, HttpResponseRedirect
@@ -417,3 +418,114 @@ def admin_update_booking_status(request, pk):
         booking.save()
         messages.success(request, f'Booking #{booking.id} details updated.')
     return HttpResponseRedirect(request.META.get('HTTP_REFERER') or redirect('admin_model_list', model_slug='bookings'))
+
+
+def _get_filtered_bookings_report(request):
+    """Filter bookings by daily, monthly, or date-range criteria and approval status."""
+    bookings = Booking.objects.select_related('user', 'vehicle').order_by('-booking_date', '-id')
+    filter_type = request.GET.get('filter_type', 'all')
+    daily_date = request.GET.get('daily_date', '').strip()
+    month_val = request.GET.get('month', '').strip()
+    start_date = request.GET.get('start_date', '').strip()
+    end_date = request.GET.get('end_date', '').strip()
+    approval_status = request.GET.get('approval_status', 'all')
+
+    if filter_type == 'daily' and daily_date:
+        try:
+            parsed_date = datetime.strptime(daily_date, '%Y-%m-%d').date()
+            bookings = bookings.filter(booking_date__date=parsed_date)
+        except ValueError:
+            pass
+    elif filter_type == 'monthly' and month_val:
+        try:
+            year_str, month_str = month_val.split('-')
+            bookings = bookings.filter(booking_date__year=int(year_str), booking_date__month=int(month_str))
+        except (ValueError, TypeError):
+            pass
+    elif filter_type == 'date_range':
+        if start_date:
+            try:
+                parsed_start = datetime.strptime(start_date, '%Y-%m-%d').date()
+                bookings = bookings.filter(booking_date__date__gte=parsed_start)
+            except ValueError:
+                pass
+        if end_date:
+            try:
+                parsed_end = datetime.strptime(end_date, '%Y-%m-%d').date()
+                bookings = bookings.filter(booking_date__date__lte=parsed_end)
+            except ValueError:
+                pass
+
+    if approval_status == 'confirmed':
+        bookings = bookings.filter(is_confirmed=True)
+    elif approval_status == 'pending':
+        bookings = bookings.filter(is_confirmed=False)
+
+    return bookings, {
+        'filter_type': filter_type,
+        'daily_date': daily_date,
+        'month_val': month_val,
+        'start_date': start_date,
+        'end_date': end_date,
+        'approval_status': approval_status,
+    }
+
+
+@admin_required
+def admin_booking_reports(request):
+    """Display booking reports with Daily, Monthly, and Date-Wise filters."""
+    bookings, filter_ctx = _get_filtered_bookings_report(request)
+    total_bookings = bookings.count()
+    total_revenue = bookings.filter(payment_status='Done').aggregate(total=Sum('booking_amount'))['total'] or 0
+    confirmed_count = bookings.filter(is_confirmed=True).count()
+    pending_count = bookings.filter(is_confirmed=False).count()
+
+    common_ctx = get_admin_common_context()
+    context = {
+        **common_ctx,
+        **filter_ctx,
+        'active_tab': 'reports',
+        'bookings': bookings,
+        'total_bookings': total_bookings,
+        'total_revenue': total_revenue,
+        'confirmed_count': confirmed_count,
+        'pending_count': pending_count,
+    }
+    return render(request, 'admin_panel/reports.html', context)
+
+
+@admin_required
+def admin_booking_reports_download(request):
+    """Download filtered booking report as a CSV file."""
+    bookings, filter_ctx = _get_filtered_bookings_report(request)
+    filename = f"booking_report_{filter_ctx['filter_type']}.csv"
+
+    response = HttpResponse(content_type='text/csv')
+    response['Content-Disposition'] = f'attachment; filename="{filename}"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        'Booking ID', 'Customer Name', 'Customer Email', 'Customer Phone',
+        'Vehicle', 'Company', 'Booking Date', 'Booking From', 'Booking To',
+        'Amount', 'Payment Mode', 'Payment Status', 'Approval Status', 'Cancellation Status'
+    ])
+
+    for b in bookings:
+        writer.writerow([
+            b.id,
+            b.user.name,
+            b.user.email_id,
+            b.user.phone_no,
+            b.vehicle.model_name,
+            b.vehicle.company,
+            b.booking_date.strftime('%Y-%m-%d %H:%M') if b.booking_date else '',
+            b.booking_from.strftime('%Y-%m-%d %H:%M') if b.booking_from else '',
+            b.booking_to.strftime('%Y-%m-%d %H:%M') if b.booking_to else '',
+            b.booking_amount,
+            b.payment_mode,
+            b.payment_status,
+            'Confirmed' if b.is_confirmed else 'Pending',
+            b.cancellation_status,
+        ])
+
+    return response

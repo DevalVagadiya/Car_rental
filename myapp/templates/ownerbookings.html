@@ -33,6 +33,7 @@
               <th scope="col">Booking Amount</th>
               <th scope="col">Payment Mode</th>
               <th scope="col">Payment Status</th>
+              <th scope="col">Approval Status</th>
               <th scope="col">Cancellation Status</th>
             </tr>
           </thead>
@@ -49,6 +50,13 @@
               <td>{{mb.booking_amount}}</td>
               <td>{{mb.payment_mode}}</td>
               <td>{{mb.payment_status}}</td>
+              <td>
+                  {% if mb.is_confirmed %}
+                  <span class="badge badge-success">Confirmed</span>
+                  {% else %}
+                  <span class="badge badge-warning text-dark">Pending</span>
+                  {% endif %}
+              </td>
               <td>{{mb.cancellation_status}}</td>
             </tr>
           {% endfor %}

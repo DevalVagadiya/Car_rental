@@ -27,7 +27,17 @@ class VehicleAdmin(admin.ModelAdmin):
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ['user', 'vehicle', 'booking_date', 'is_confirmed', 'booking_from', 'booking_to','booking_amount','payment_mode','payment_status','cancellation_status']
+    list_display = ['user', 'vehicle', 'booking_date', 'is_confirmed', 'booking_from', 'booking_to', 'booking_amount', 'payment_mode', 'payment_status', 'cancellation_status']
+    list_filter = ['is_confirmed', 'payment_status', 'payment_mode', 'cancellation_status']
+    actions = ['approve_bookings', 'mark_pending_bookings']
+
+    @admin.action(description='Approve selected bookings')
+    def approve_bookings(self, request, queryset):
+        queryset.update(is_confirmed=True)
+
+    @admin.action(description='Mark selected bookings as pending')
+    def mark_pending_bookings(self, request, queryset):
+        queryset.update(is_confirmed=False)
 
 @admin.register(Complaint)
 class ComplaintAdmin(admin.ModelAdmin):
